@@ -21,6 +21,8 @@
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: Fredoka, Varela Round, sans-serif; background: #e6f4fa; touch-action: none; -webkit-font-smoothing: antialiased; }
     html[lang="he"], html[lang="he"] body { font-family: Fredoka, Varela Round, sans-serif; }
+    /* v2.4: in Hebrew the Hebrew font comes first everywhere, so numbers and Latin letters match the Hebrew letters next to them */
+    html[lang="he"] body, html[lang="he"] body *:not(.font-mono) { font-family: "Varela Round", Fredoka, sans-serif !important; }
     .font-game { font-family: Fredoka, Varela Round, sans-serif; letter-spacing: 0.015em; }
     html[lang="en"] .font-game { font-weight: 600 !important; letter-spacing: 0.018em; }
     html[lang="en"] .font-extrabold { font-weight: 700; }
@@ -1749,6 +1751,14 @@
     function fmtLenWord(m) { const ft = (typeof saveState !== 'undefined' && saveState && saveState.units === 'ft'); const v = Math.round(ft ? m * 3.281 : m).toLocaleString(); return ft ? t(`${v} פיט`, `${v} ft`) : t(`${v} מטר`, `${v} m`); }
     function fmtLenDelta(m) { const ft = (typeof saveState !== 'undefined' && saveState && saveState.units === 'ft'); const v = Number((ft ? m * 3.281 : m).toFixed(1)); return ft ? `+${v} ft` : `+${v}m`; }
     try { if (/\.netlify\.app$/i.test(location.hostname)) document.documentElement.classList.add('on-netlify'); } catch (e) {}
+    // v2.4: one look for all text. In Hebrew the Hebrew font comes first, so numbers and Latin letters
+    // inside Hebrew text use the same font as the letters around them (it was a mix of two fonts).
+    (() => {
+      const P = CanvasRenderingContext2D.prototype, d = Object.getOwnPropertyDescriptor(P, 'font');
+      if (!d || !d.set) return;
+      Object.defineProperty(P, 'font', { get: d.get, configurable: true,
+        set(v) { if (document.documentElement.lang === 'he' && typeof v === 'string') v = v.replace('Fredoka, Varela Round', 'Varela Round, Fredoka'); d.set.call(this, v); } });
+    })();
     function t(he, en) {
       return currentLang === 'en' ? en : he;
     }
@@ -2270,8 +2280,8 @@
       { id: 'potato', name: 'תפוח אדמה', nameEn: 'Potato', biome: 'rootbed', pollinators: false, role: 'חוסן באדמה', roleEn: 'Soil Resilience', underground: true,
         stemColor: '#22c55e', leafColor: '#15803d', flowerColor: '#e9d5ff', fruitColor: '#d99b52', accentColor: '#92400e',
         badgeColors: { outer: '#b45309', inner: '#fef3c7', stroke: '#451a03', glow: '#fcd34d' },
-        powerDesc: 'פקעות עמילן: דשן טוען את הפקעות, והן נותנות עוד +1 נקודה 3 פעמים.',
-        powerDescEn: 'Starch Tubers: fertilizer charges the tubers, which then give +1 point 3 more times.',
+        powerDesc: 'פקעות עמילן: דשן טוען את הפקעות, והן נותנות עוד +1 נקודה 3 פעמים. בגיהינום, שאין בו דשן, כל טיפת מים שלישית טוענת אותן.',
+        powerDescEn: 'Starch Tubers: fertilizer charges the tubers, which then give +1 point 3 more times. In Hell, where there is no fertilizer, every 3rd drop of water charges them.',
         story: 'תפוח האדמה גדל מוגן בתוך האדמה החמימה, אוגר עמילן ומספק יבול יציב ועמיד.',
         storyEn: 'Potatoes grow sheltered in warm soil, storing starch for a steady, resilient harvest.',
         pros: 'מוגן באדמה: פגיעת זבל מזיקה לו חצי מהרגיל.', prosEn: 'Sheltered underground: trash hits do half damage.',
@@ -8505,6 +8515,10 @@
                 if (delta > 0) {
                   state.waterCount++;
                   advanceQuestProgress('water', 1, false);
+                  // v2.4: in Hell there is no fertilizer, so every 3rd drop of water charges the potato's tubers instead
+                  if (activePower === 'potato' && state.difficulty && state.difficulty.fertProb === 0 && state.waterCount % 3 === 0) {
+                    state.potatoTicksLeft = 3; state.potatoTickTimer = 1.6; bonusLabel = t(' +עמילן!', ' +Starch!');
+                  }
                   if (activePower === 'carrot' && state.waterCount % 3 === 0) {
                     delta += 3;
                     bonusLabel = t(' +3 לחות!', ' +3 Moisture!');
