@@ -1,5 +1,5 @@
 // Grow a Plant: lets the game install as an app and open even with a weak connection.
-const CACHE = 'grow-a-plant-v2.3';
+const CACHE = 'grow-a-plant-v2.4';
 const CORE = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
