@@ -2270,13 +2270,13 @@
       { id: 'mint', name: 'נענע', nameEn: 'Mint', biome: 'garden', pollinators: true, role: 'מלכת הלחות', roleEn: 'Moisture Queen', underground: false,
         stemColor: '#10b981', leafColor: '#059669', flowerColor: '#f3e8ff', fruitColor: '#34d399', accentColor: '#a7f3d0',
         badgeColors: { outer: '#059669', inner: '#d1fae5', stroke: '#064e3b', glow: '#34d399' },
-        powerDesc: 'שלוחות מתפשטות: כל טיפת מים טוענת שלוחות (עד 3). מחליקים למעלה על הצמח, והשלוחות נפתחות ל-4 שניות ואוספות פריטים מהנתיבים בצד.',
-        powerDescEn: 'Spreading Runners: each water drop charges runners (up to 3). Swipe up on your plant to open them for 4s and collect items from the side lanes.',
+        powerDesc: 'שלוחות מתפשטות: כל טיפת מים טוענת שלוחות (עד 3). מחליקים למעלה על הצמח, והשלוחות נפתחות ל-4 שניות ואוספות כל מה שנופל בנתיבים בצד, גם זבל. אז כדאי לבחור טוב מתי לפתוח. השמש לא פוגעת בנענע.',
+        powerDescEn: 'Spreading Runners: each water drop charges runners (up to 3). Swipe up on your plant to open them for 4s and collect everything falling in the side lanes, trash too, so choose when to open them. Sun does not hurt the mint.',
         story: 'הנענע משגשגת ליד פלגי מים ומתפשטת במהירות מסחררת, אך זקוקה להשקיה תכופה.',
         storyEn: 'Mint thrives beside streams and spreads rapidly, requiring frequent watering.',
         pros: 'טיפות מים שוות +2 נקודות, והיעד נמוך ב-10%.', prosEn: 'Water drops are worth +2 points, and the goal is 10% lower.',
         cons: 'חום קיצוני מייבש אותה: קרן שמש מורידה 0.5.', consEn: 'Extreme heat dries it out: sunbeams take away 0.5.',
-        waterVal: 2, sunVal: -0.5, fertVal: 5, trashMult: 1, goalMult: 0.90 },
+        waterVal: 2, sunVal: 0, fertVal: 5, trashMult: 1, goalMult: 0.90 },
       { id: 'potato', name: 'תפוח אדמה', nameEn: 'Potato', biome: 'rootbed', pollinators: false, role: 'חוסן באדמה', roleEn: 'Soil Resilience', underground: true,
         stemColor: '#22c55e', leafColor: '#15803d', flowerColor: '#e9d5ff', fruitColor: '#d99b52', accentColor: '#92400e',
         badgeColors: { outer: '#b45309', inner: '#fef3c7', stroke: '#451a03', glow: '#fcd34d' },
@@ -2718,9 +2718,9 @@
     };
     // v2.3.1: small fixes for the hardest levels, found by bots playing every plant (lots of trash helps the mushroom, no fertilizer hurts the tomato)
     const PLANT_BALANCE_DIFF = {
-      expert: { mint: 1.087, mushroom: 1.103, strawberry: 0.9, tomato: 0.873 },
-      master: { cactus: 1.032, corn: 0.927, mint: 1.111, mushroom: 1.2, onion: 1.044, potato: 0.9, strawberry: 0.777, sunflower: 0.97, tomato: 0.842 },
-      hell: { cactus: 0.927, corn: 1.071, cucumber: 1.174, mint: 1.149, mushroom: 1.104, onion: 0.903, potato: 1.172, strawberry: 0.48, sunflower: 1.079, tomato: 0.781 }
+      expert: { mint: 1.008, mushroom: 1.103, strawberry: 0.9, tomato: 0.873 },
+      master: { cactus: 1.032, corn: 0.927, mint: 0.92, mushroom: 1.2, onion: 1.044, potato: 0.9, strawberry: 0.777, sunflower: 0.97, tomato: 0.842 },
+      hell: { cactus: 0.927, corn: 1.071, cucumber: 1.174, mint: 0.884, mushroom: 1.104, onion: 0.903, potato: 1.172, strawberry: 0.48, sunflower: 1.079, tomato: 0.781 }
     };
     function plantBalance(plant, diff) {
       if (!plant || plant.isFranken) return 1;
@@ -8419,7 +8419,7 @@
           }
 
           let caught = Math.abs(it.x - state.potX) < catchHalfWidth && it.y >= catchTopY && it.y <= groundY;
-          if (!caught && activePower === 'mint' && state.mintSpreadTimer > 0 && it.type !== 'trash') {
+          if (!caught && activePower === 'mint' && state.mintSpreadTimer > 0) {   // v2.4: runners catch everything on the side, trash too, so you choose when to open them
             const runnerReach = catchHalfWidth + laneSpacing * 0.85;
             if (Math.abs(it.x - state.potX) < runnerReach && it.y >= potTopY - 6 && it.y <= groundY) caught = true;
           }
