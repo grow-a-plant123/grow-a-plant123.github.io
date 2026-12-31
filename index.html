@@ -1759,6 +1759,14 @@
       Object.defineProperty(P, 'font', { get: d.get, configurable: true,
         set(v) { if (document.documentElement.lang === 'he' && typeof v === 'string') v = v.replace('Fredoka, Varela Round', 'Varela Round, Fredoka'); d.set.call(this, v); } });
     })();
+    // v2.4: a little soft shading on the basic items. Light comes from the upper right, so the lower left
+    // is a touch darker. They stay flat and 2D; this only adds a gentle sense of roundness.
+    function softShade(c, r) {
+      c.save(); c.clip();
+      const g = c.createLinearGradient(r * 0.9, -r * 0.9, -r * 0.9, r * 0.9);
+      g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.16)');
+      c.fillStyle = g; c.fillRect(-r * 2, -r * 2, r * 4, r * 4); c.restore();
+    }
     function t(he, en) {
       return currentLang === 'en' ? en : he;
     }
@@ -10693,6 +10701,28 @@
     // =========================================================================
     // 12. EVENT LISTENERS & NAVIGATION WIRING
     // =========================================================================
+    // v2.4: pinch to zoom on the home screen too (Shlomi asked). Two fingers zoom in, up to 2.5x; double tap goes back.
+    (() => {
+      const scr = document.getElementById('homeHubScreen'); if (!scr) return;
+      const box = scr.firstElementChild || scr;
+      let z = 1, ox = 50, oy = 50, startD = 0, startZ = 1, lastTap = 0;
+      const pts = new Map();
+      const apply = () => { box.style.transformOrigin = `${ox}% ${oy}%`; box.style.transform = z > 1.001 ? `scale(${z.toFixed(3)})` : ''; box.style.transition = 'transform .08s'; };
+      const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+      scr.addEventListener('pointerdown', e => {
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2) { startD = dist(); startZ = z; const [a, b] = [...pts.values()]; const r = box.getBoundingClientRect();
+          ox = Math.max(0, Math.min(100, ((a.x + b.x) / 2 - r.left) / r.width * 100)); oy = Math.max(0, Math.min(100, ((a.y + b.y) / 2 - r.top) / r.height * 100)); }
+        const now = performance.now(); if (pts.size === 1 && now - lastTap < 300 && z > 1) { z = 1; apply(); } lastTap = now;
+      });
+      scr.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2 && startD > 0) { z = Math.max(1, Math.min(2.5, startZ * dist() / startD)); apply(); e.preventDefault(); } });
+      const up = e => { pts.delete(e.pointerId); if (pts.size < 2) startD = 0; };
+      scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
+      scr.style.touchAction = 'pan-y';
+      window.homeZoomReset = () => { z = 1; apply(); };
+    })();
+
     function returnToHomeHub() {
       setTimeout(() => { try { if (saveState.totalGames > 0 || (saveState.stats && saveState.stats.games > 0)) showPlaceHint(document.getElementById('hubMenuBtn'), 'כאן נמצאים הגינה, החנויות והמעבדה', 'The garden, the shops and the lab are in here', 'seenHubMenuHint'); } catch (e) {} }, 700);
       endCoopSession();
@@ -10714,6 +10744,7 @@
       document.getElementById('greenhouseScreen').classList.add('hidden');
       document.getElementById('gardenScreen').classList.add('hidden');
       document.getElementById('homeHubScreen').classList.remove('hidden');
+      try { homeZoomReset && homeZoomReset(); } catch (e) {}
       persistSave();
       updatePlantPerkUI();
     }
@@ -11153,7 +11184,11 @@
       const hb = D.hole.match(/-?\d*\.?\d+/g).map(Number);
       const xs = hb.filter((_, i) => i % 2 === 0), ys = hb.filter((_, i) => i % 2 === 1);
       gate.style.transformOrigin = `${(((Math.min(...xs) + Math.max(...xs)) / 2) * k).toFixed(1)}px ${(((Math.min(...ys) + Math.max(...ys)) / 2) * k).toFixed(1)}px`;
-      try { playTone(520, 'sine', 0.12, 0.03, 0); playTone(780, 'sine', 0.14, 0.03, 0.08); } catch (e) {}
+      try {
+        if (place === 'pots') {   // v2.4: a little shop bell rings at the pot shop door
+          [0, 0.16].forEach(d => { playTone(1568, 'sine', 0.5, 0.045, d); playTone(2093, 'sine', 0.35, 0.025, d + 0.01); playTone(3136, 'sine', 0.2, 0.012, d + 0.02); });
+        } else { playTone(520, 'sine', 0.12, 0.03, 0); playTone(780, 'sine', 0.14, 0.03, 0.08); }
+      } catch (e) {}
       setTimeout(() => {
         try { fn(); } catch (e) { console.error(e); }
         // the player's real garden behind the garden gate (and the greenhouse, which opens the garden too)
@@ -13490,6 +13525,7 @@
       { id: 'deco_wheelbarrow', cat: 'deco', he: 'מריצה עם פרחים', en: 'Flower Wheelbarrow', price: 130 },
       { id: 'deco_can', cat: 'deco', he: 'משפך', en: 'Watering Can', price: 40 },
       { id: 'deco_sign', cat: 'deco', he: 'שלט "הגינה שלי"', en: '"My Garden" Sign', price: 90 },
+      { id: 'deco_textsign', cat: 'deco', he: 'שלט שכותבים עליו', en: 'Write-Your-Own Sign', price: 60 },   // v2.4: a friend's idea
       { id: 'deco_spinner', cat: 'deco', he: 'שבשבת', en: 'Pinwheel', price: 60 },
       // pets
       { id: 'pet_cat', cat: 'pet', he: 'חתולה', en: 'Cat', price: 300, max: 1 },
@@ -14541,8 +14577,26 @@
       }
       return true;
     }
+    let gDrawingItem = null;
+    function gDrawTextSign(c, x, y, s, season) {   // v2.4: a wooden sign with the player's own words
+      const words = (gDrawingItem && gDrawingItem.text) || t('נגעו כדי לכתוב', 'Tap to write');
+      c.save(); c.translate(x, y); c.scale(s, s);
+      c.fillStyle = 'rgba(63,107,42,0.22)'; c.beginPath(); c.ellipse(-4, 0, 26, 4, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#8a5c3a'; c.fillRect(-3, -50, 6, 50); c.fillStyle = '#a8744d'; c.fillRect(0, -50, 3, 50);
+      c.font = '600 12px Fredoka, Varela Round, sans-serif';
+      const w = Math.max(54, Math.min(130, c.measureText(words).width + 18));
+      c.fillStyle = '#a8744d'; c.beginPath(); c.roundRect(-w / 2, -76, w, 28, 6); c.fill();
+      c.fillStyle = '#c8905e'; c.beginPath(); c.roundRect(-w / 2 + 3, -73, w - 6, 22, 4); c.fill();
+      c.fillStyle = 'rgba(138,92,58,0.35)'; c.fillRect(-w / 2 + 3, -63, w - 6, 1.2);
+      c.fillStyle = '#4a2f1d'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      let txt = words; while (c.measureText(txt).width > w - 14 && txt.length > 1) txt = txt.slice(0, -1);
+      c.fillText(txt === words ? txt : txt + '…', 0, -61.5);
+      if (season === 'winter') { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-w / 2, -79, w, 5, 2.5); c.fill(); }
+      c.restore();
+    }
     function gDrawItem(c, x, y, s, id, season, t) {
       const it = GITEM[id]; if (!it) return;
+      if (id === 'deco_textsign') { gDrawTextSign(c, x, y, s, season); return; }
       if (GITEM_SVG[id] && !(id === 'feat_pond' && season === 'winter') && gDrawSvgItem(c, x, y, s, id, t)) return;
       // v2.4: every other garden piece gets a soft shadow to the lower left (light comes from the upper right)
       { const bx = (GARDEN_BOX[it.cat] || [80, 80])[0] * s; if (!['pet', 'sky', 'path', 'grass', 'season', 'time', 'fence'].includes(it.cat) && !/^feat_pond|^water_|^bed_/.test(id)) { c.fillStyle = 'rgba(30,60,20,0.18)'; c.beginPath(); c.ellipse(x - bx * 0.16, y + 1, bx * 0.42, Math.max(2.5, bx * 0.07), 0, 0, Math.PI * 2); c.fill(); } }   // v2.4 (the frozen winter pond keeps its old look: no ducks, for Holden)
@@ -14713,7 +14767,7 @@
         const bk = bage < 0.6 ? Math.sin((bage / 0.6) * Math.PI * 3) * (1 - bage / 0.6) * 0.13 : 0;
         if (bk) { c.save(); c.translate(px, py); c.scale(1 - bk, 1 + bk); c.translate(-px, -py); }
         if (o.walk) gDrawPet(c, px, py - o.walk.hop, o.p.s, o.it.id, season, t, o.walk.dir > 0);
-        else gDrawItem(c, px, py, o.p.s, o.it.id, season, t);
+        else { gDrawingItem = o.it; gDrawItem(c, px, py, o.p.s, o.it.id, season, t); gDrawingItem = null; }
         if (bk) c.restore();
         const [bw, bh] = GARDEN_BOX[GITEM[o.it.id].cat] || [80, 80];
         state.gardenHits.push({ idx: o.idx, id: o.it.id, x: px - (bw * o.p.s) / 2, y: py - bh * o.p.s, w: bw * o.p.s, h: bh * o.p.s + 8, ax: px, ay: py, s: o.p.s });
@@ -14947,6 +15001,25 @@
     }
 
     // ---------- drag anything, tap the door or a pet ----------
+    function editGardenSign(idx) {   // v2.4: write anything you like on the sign (up to 20 letters)
+      const item = ensureGarden().items[idx]; if (!item) return;
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+      ov.innerHTML = `<div style="background:#fffaf0;border-radius:22px;padding:18px;width:min(340px,100%);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+        <div style="font-weight:700;font-size:19px;margin-bottom:10px;color:#4a2f1d">${t('מה לכתוב על השלט?', 'What should the sign say?')}</div>
+        <input maxlength="20" style="width:100%;font:inherit;font-size:18px;padding:10px 12px;border:2px solid #c8905e;border-radius:14px;text-align:center;background:#fff" value="">
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button data-ok style="flex:1;font:inherit;font-weight:700;font-size:17px;padding:11px;border:0;border-radius:14px;background:#3f9b4b;color:#fff;box-shadow:0 4px 0 #2e7a39">${t('שמירה', 'Save')}</button>
+          <button data-no style="flex:1;font:inherit;font-size:17px;padding:11px;border:2px solid #e5d3bd;border-radius:14px;background:#fff;color:#7a5134">${t('ביטול', 'Cancel')}</button>
+        </div></div>`;
+      document.body.appendChild(ov);
+      const inp = ov.querySelector('input'); inp.value = item.text || ''; setTimeout(() => inp.focus(), 50);
+      const close = () => ov.remove();
+      const save = () => { item.text = inp.value.trim().slice(0, 20); persistSave(); try { initAudio(); playCatchGoodSound(); } catch (e) {} close(); };
+      ov.querySelector('[data-ok]').onclick = save; ov.querySelector('[data-no]').onclick = close;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') close(); });
+      ov.addEventListener('pointerdown', e => { if (e.target === ov) close(); });
+    }
     function gardenHitAt(x, y) {
       const hits = state.gardenHits || [];
       for (let k = hits.length - 1; k >= 0; k--) { const hb = hits[k]; if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) return hb; }
@@ -15029,6 +15102,7 @@
         state.gardenBounce = Object.assign(state.gardenBounce || {}, { [d.hit.idx]: performance.now() / 1000 });
         return;
       }
+      if (d.hit && d.hit.idx >= 0 && d.hit.id === 'deco_textsign') { editGardenSign(d.hit.idx); return; }
       if (d.hit && d.hit.idx >= 0) { gardenTapReact(d.hit); return; }
       const door = L && L.door;
       const onHouse = L && mx >= L.gx && mx <= L.gx + L.gw && my >= L.gy - L.gh && my <= L.gy;
