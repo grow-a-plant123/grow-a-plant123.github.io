@@ -421,7 +421,7 @@
     #hudPerkRow svg { width: 13px; height: 13px; }
     .gs-refund { width: 100%; margin-top: 2px; padding: 3px 6px; border-radius: 10px; font: 700 11px Fredoka, Varela Round, sans-serif; color: #64748b; background: transparent; border: 1px dashed #cbd5e1; cursor: pointer; }
     .gs-refund[data-sure] { color: #b91c1c; border-color: #fca5a5; background: #fef2f2; }
-    #mintPill { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 26; pointer-events: none; display: none;
+    #mintPill { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 26; pointer-events: auto; cursor: pointer; touch-action: manipulation; display: none;
       background: rgba(240,253,244,.95); border: 2px solid #4ade80; color: #14532d; font: 700 14px/1 Fredoka, Varela Round, sans-serif; padding: 7px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
     #mintPill.on { background: #22c55e; color: #fff; border-color: #15803d; }
     /* v2.3: clearer Classic / Versus timer */
@@ -566,7 +566,7 @@
   </div>
 
   <div id="hudTimeBar" aria-hidden="true"><i></i></div>
-  <div id="mintPill" aria-hidden="true"></div>
+  <div id="mintPill" role="button" onclick="if (mintOpen()) event.preventDefault()"></div>
   <div id="coopReady" class="hidden">
     <div class="cr-side" data-side="0"><div class="cr-ring"><b><svg viewBox="0 0 64 64" width="62%" height="62%" aria-hidden="true"><path d="M22 58 C14 50 10 40 12 32 C13 28 18 28 19 32 L21 38 L21 14 C21 10 27 10 27 14 L27 30 L27 9 C27 5 33 5 33 9 L33 30 L33 11 C33 7 39 7 39 11 L39 31 L39 17 C39 13 45 13 45 17 L45 40 C45 51 39 58 30 58 Z" fill="#fcd9b8" stroke="#c98a6a" stroke-width="2" stroke-linejoin="round"/><path d="M27 30 L27 36 M33 30 L33 36 M39 31 L39 37" stroke="#c98a6a" stroke-width="1.6" stroke-linecap="round"/></svg></b></div><p class="cr-who"></p><p class="cr-txt"></p></div>
     <div class="cr-side" data-side="1"><div class="cr-ring"><b><svg viewBox="0 0 64 64" width="62%" height="62%" aria-hidden="true"><path d="M22 58 C14 50 10 40 12 32 C13 28 18 28 19 32 L21 38 L21 14 C21 10 27 10 27 14 L27 30 L27 9 C27 5 33 5 33 9 L33 30 L33 11 C33 7 39 7 39 11 L39 31 L39 17 C39 13 45 13 45 17 L45 40 C45 51 39 58 30 58 Z" fill="#fcd9b8" stroke="#c98a6a" stroke-width="2" stroke-linejoin="round"/><path d="M27 30 L27 36 M33 30 L33 36 M39 31 L39 37" stroke="#c98a6a" stroke-width="1.6" stroke-linecap="round"/></svg></b></div><p class="cr-who"></p><p class="cr-txt"></p></div>
@@ -2210,13 +2210,13 @@
       { id: 'tomato', name: 'עגבנייה', nameEn: 'Tomato', biome: 'garden', pollinators: true, role: 'הקלאסית המאוזנת', roleEn: 'Balanced Classic', underground: false,
         stemColor: '#22c55e', leafColor: '#16a34a', flowerColor: '#facc15', fruitColor: '#ef4444', accentColor: '#fca5a5',
         badgeColors: { outer: '#ef4444', inner: '#fee2e2', stroke: '#991b1b', glow: '#fca5a5' },
-        powerDesc: 'מגנט דשן: שקי דשן קרובים נמשכים אל האדנית.',
-        powerDescEn: 'Fertilizer Magnet: nearby fertilizer bags are pulled toward your pot.',
+        powerDesc: 'מגנט דשן: שקי דשן קרובים נמשכים אל האדנית. בגיהינום, שאין בו דשן, הוא מושך קרני שמש.',
+        powerDescEn: 'Fertilizer Magnet: nearby fertilizer bags are pulled toward your pot. In Hell, where there is no fertilizer, it pulls sunbeams.',
         story: 'העגבנייה אוהבת אדמה עשירה וחום כדי להאדים ולהתמלא מיץ, אבל עודף מים מדלל לה את הטעם.',
         storyEn: 'Tomatoes love rich soil and warmth to ripen juicy and red, though excess water dilutes their flavor.',
         pros: 'הדשן אפקטיבי במיוחד ונותן +7 נקודות.', prosEn: 'Fertilizer is extra effective, giving +7 points.',
         cons: 'זקוקה לשמש: טיפת מים שווה רק +0.5.', consEn: 'Needs sun: each water drop gives only +0.5.',
-        waterVal: 0.5, sunVal: 1, fertVal: 7, trashMult: 1, goalMult: 1 },
+        waterVal: 0.75, sunVal: 1, fertVal: 6, trashMult: 1, goalMult: 1 },
       { id: 'sunflower', name: 'חמנייה', nameEn: 'Sunflower', biome: 'field', pollinators: true, role: 'אוהבת שמש', roleEn: 'Sun Lover', underground: false,
         stemColor: '#22c55e', leafColor: '#15803d', flowerColor: '#facc15', fruitColor: '#facc15', accentColor: '#78350f',
         badgeColors: { outer: '#f59e0b', inner: '#fef3c7', stroke: '#92400e', glow: '#fde047' },
@@ -2241,12 +2241,12 @@
         stemColor: '#22c55e', leafColor: '#15803d', flowerColor: '#ffffff', fruitColor: '#f43f5e', accentColor: '#ffe4e6',
         badgeColors: { outer: '#e11d48', inner: '#ffe4e6', stroke: '#881337', glow: '#fda4af' },
         powerDesc: 'קומבו הבשלה: כל איסוף טוב ברצף מוסיף עוד +0.1 בונוס, עד +0.4 לכל איסוף. פספוס או זבל מאפסים את הרצף.',
-        powerDescEn: 'Ripening Combo: each good catch in a row adds another +0.1 bonus, up to +0.4 per catch. A miss or trash resets it.',
+        powerDescEn: 'Ripening Combo: each good catch in a row adds another +0.1 bonus, up to +0.4 per catch. Only trash resets it.',
         story: 'שיח נמוך שממהר לפרוח ולהניב פירות מתוקים ואדומים, אך רגיש מאוד לזיהום בקרקע.',
         storyEn: 'A low bush quick to bloom sweet red berries, though highly sensitive to soil pollution.',
         pros: 'צומח מהר: צריך 10% פחות נקודות כדי להגיע ל-100%.', prosEn: 'Fast grower: needs 10% fewer points to reach 100%.',
         cons: 'רגיש לזבל: כל פגיעה מורידה פי 2 נקודות.', consEn: 'Sensitive to trash: every hit does 2x damage.',
-        waterVal: 1, sunVal: 1, fertVal: 5, trashMult: 2, goalMult: 0.9 },
+        waterVal: 1, sunVal: 1, fertVal: 5, trashMult: 1.5, goalMult: 0.9 },
       { id: 'carrot', name: 'גזר', nameEn: 'Carrot', biome: 'rootbed', pollinators: false, role: 'אוצר תת-קרקעי', roleEn: 'Underground Gem', underground: true,
         stemColor: '#22c55e', leafColor: '#16a34a', flowerColor: '#ffffff', fruitColor: '#f97316', accentColor: '#fed7aa',
         badgeColors: { outer: '#ea580c', inner: '#ffedd5', stroke: '#7c2d12', glow: '#fdba74' },
@@ -2270,8 +2270,8 @@
       { id: 'mint', name: 'נענע', nameEn: 'Mint', biome: 'garden', pollinators: true, role: 'מלכת הלחות', roleEn: 'Moisture Queen', underground: false,
         stemColor: '#10b981', leafColor: '#059669', flowerColor: '#f3e8ff', fruitColor: '#34d399', accentColor: '#a7f3d0',
         badgeColors: { outer: '#059669', inner: '#d1fae5', stroke: '#064e3b', glow: '#34d399' },
-        powerDesc: 'שלוחות מתפשטות: כל טיפת מים טוענת שלוחות (עד 3). מחליקים למעלה על הצמח, והשלוחות נפתחות ל-5 שניות ואוספות פריטים מהנתיבים בצד.',
-        powerDescEn: 'Spreading Runners: each water drop charges runners (up to 3). Swipe up on your plant to open them for 5s and collect items from the side lanes.',
+        powerDesc: 'שלוחות מתפשטות: כל טיפת מים טוענת שלוחות (עד 3). מחליקים למעלה על הצמח, והשלוחות נפתחות ל-4 שניות ואוספות פריטים מהנתיבים בצד.',
+        powerDescEn: 'Spreading Runners: each water drop charges runners (up to 3). Swipe up on your plant to open them for 4s and collect items from the side lanes.',
         story: 'הנענע משגשגת ליד פלגי מים ומתפשטת במהירות מסחררת, אך זקוקה להשקיה תכופה.',
         storyEn: 'Mint thrives beside streams and spreads rapidly, requiring frequent watering.',
         pros: 'טיפות מים שוות +2 נקודות, והיעד נמוך ב-10%.', prosEn: 'Water drops are worth +2 points, and the goal is 10% lower.',
@@ -2280,8 +2280,8 @@
       { id: 'potato', name: 'תפוח אדמה', nameEn: 'Potato', biome: 'rootbed', pollinators: false, role: 'חוסן באדמה', roleEn: 'Soil Resilience', underground: true,
         stemColor: '#22c55e', leafColor: '#15803d', flowerColor: '#e9d5ff', fruitColor: '#d99b52', accentColor: '#92400e',
         badgeColors: { outer: '#b45309', inner: '#fef3c7', stroke: '#451a03', glow: '#fcd34d' },
-        powerDesc: 'פקעות עמילן: דשן טוען את הפקעות, והן נותנות עוד +1 נקודה 3 פעמים. בגיהינום, שאין בו דשן, כל טיפת מים שלישית טוענת אותן.',
-        powerDescEn: 'Starch Tubers: fertilizer charges the tubers, which then give +1 point 3 more times. In Hell, where there is no fertilizer, every 3rd drop of water charges them.',
+        powerDesc: 'פקעות עמילן: דשן טוען את הפקעות, והן נותנות עוד +1 נקודה 3 פעמים. בגיהינום, שאין בו דשן, כל טיפת מים רביעית טוענת אותן.',
+        powerDescEn: 'Starch Tubers: fertilizer charges the tubers, which then give +1 point 3 more times. In Hell, where there is no fertilizer, every 4th drop of water charges them.',
         story: 'תפוח האדמה גדל מוגן בתוך האדמה החמימה, אוגר עמילן ומספק יבול יציב ועמיד.',
         storyEn: 'Potatoes grow sheltered in warm soil, storing starch for a steady, resilient harvest.',
         pros: 'מוגן באדמה: פגיעת זבל מזיקה לו חצי מהרגיל.', prosEn: 'Sheltered underground: trash hits do half damage.',
@@ -2336,7 +2336,7 @@
         storyEn: 'Watermelons require abundant water and hot sun to swell into huge, sweet fruit.',
         pros: 'דשן מקפיץ אותו ב-+8 נקודות, ומים נותנים +1.5.', prosEn: 'Fertilizer boosts it by +8 points, and water gives +1.5.',
         cons: 'פרי ענק: היעד גבוה ב-30% מהרגיל.', consEn: 'Giant fruit: the goal is 30% higher than normal.',
-        waterVal: 1.5, sunVal: 1, fertVal: 8, trashMult: 1, goalMult: 1.30 }
+        waterVal: 1.5, sunVal: 1, fertVal: 7, trashMult: 1, goalMult: 1.30 }
     ];
 
     const LAB_COLOR_PALETTE = [
@@ -2718,9 +2718,9 @@
     };
     // v2.3.1: small fixes for the hardest levels, found by bots playing every plant (lots of trash helps the mushroom, no fertilizer hurts the tomato)
     const PLANT_BALANCE_DIFF = {
-      expert: { tomato: 0.95, strawberry: 0.97 },
-      master: { mushroom: 1.12, potato: 0.9, tomato: 0.95, onion: 0.96, sunflower: 0.97, cactus: 0.97 },
-      hell: { tomato: 0.85, cucumber: 1.08, mushroom: 1.03, strawberry: 0.95 }
+      expert: { mint: 1.087, mushroom: 1.103, strawberry: 0.9, tomato: 0.873 },
+      master: { cactus: 1.032, corn: 0.927, mint: 1.111, mushroom: 1.2, onion: 1.044, potato: 0.9, strawberry: 0.777, sunflower: 0.97, tomato: 0.842 },
+      hell: { cactus: 0.927, corn: 1.071, cucumber: 1.174, mint: 1.149, mushroom: 1.104, onion: 0.903, potato: 1.172, strawberry: 0.48, sunflower: 1.079, tomato: 0.781 }
     };
     function plantBalance(plant, diff) {
       if (!plant || plant.isFranken) return 1;
@@ -6914,10 +6914,10 @@
       const inRun = state.mode === 'playing' && state.plant && (state.climb ? (climb && getActivePowerId(state.plant) === 'mint') : getActivePowerId(state.plant) === 'mint');
       if (!inRun) { el.style.display = 'none'; return; }
       const n = mintCharges(), open = state.climb ? climb.mint > 0 : state.mintSpreadTimer > 0;
-      if (!n && !open) { el.style.display = 'none'; return; }
+      if (!n && !open && !(state.mintSaved > 0)) { el.style.display = 'none'; return; }
       el.style.display = 'block';
       el.classList.toggle('on', open);
-      el.textContent = open ? t('🌿 השלוחות פתוחות', '🌿 Runners open') : `🌿 ${'●'.repeat(n)}${'○'.repeat(3 - n)}  ${t('החליקו למעלה על הצמח', 'swipe up on the plant')}`;
+      el.textContent = open ? t(`🌿 פתוחות ${Math.ceil(state.mintSpreadTimer)} · לסגירה`, `🌿 Open ${Math.ceil(state.mintSpreadTimer)} · tap to close`) : `🌿 ${'●'.repeat(n)}${'○'.repeat(3 - n)}  ${t('החליקו למעלה על הצמח', 'swipe up on the plant')}`;
     }, 150);
 
     // v2.3: time left is shown big, as a draining bar at the top edge, and with sound
@@ -7127,8 +7127,15 @@
         addFloatingText(climbSX(climb.tipX), climbSY(climb.tipY) - 60, t('שלוחות!', 'Runners!'), '#15803d');
       } else {
         if (getActivePowerId(state.plant) !== 'mint') return false;
-        if (state.mintSpreadTimer > 0 || !(state.mintCharges > 0)) return false;
-        state.mintCharges--; state.mintSpreadTimer = 5.0;
+        // v2.4: open and close the runners whenever you want. Closing keeps the seconds that are left.
+        if (state.mintSpreadTimer > 0) {
+          state.mintSaved = state.mintSpreadTimer; state.mintSpreadTimer = 0;
+          addFloatingText(state.potX, getPotTopY() - 80, t('השלוחות נסגרו', 'Runners closed'), '#15803d');
+          playMoveSound && playMoveSound(); return true;
+        }
+        if (state.mintSaved > 0) { state.mintSpreadTimer = state.mintSaved; state.mintSaved = 0; }
+        else if (state.mintCharges > 0) { state.mintCharges--; state.mintSpreadTimer = 4.0; }   // v2.4 balance: 4s (was 5)
+        else return false;
         addFloatingText(state.potX, getPotTopY() - 80, t('שלוחות!', 'Runners!'), '#15803d');
       }
       playCatchFertSound(); triggerHaptic(10);
@@ -7674,7 +7681,7 @@
       state.trashCount = 0;
       state.lastGoodType = null;
       state.mintSpreadTimer = 0;
-      state.mintCharges = 0;
+      state.mintCharges = 0; state.mintSaved = 0;
       state.potatoTicksLeft = 0;
       state.potatoTickTimer = 0;
       state.cactusThornsReady = true;
@@ -8397,7 +8404,7 @@
               it.x += (state.potX - it.x) * Math.min(1, dt * 6.0);
             }
           } else {
-            if (activePower === 'tomato' && it.type === 'fertilizer' && it.y > potTopY - 190 && it.y < groundY) {
+            if (activePower === 'tomato' && (it.type === 'fertilizer' || (it.type === 'sun' && state.difficulty && state.difficulty.fertProb === 0)) && it.y > potTopY - 190 && it.y < groundY) {   // v2.4: in Hell (no fertilizer) the magnet pulls sun
               if (Math.abs(it.x - state.potX) < laneSpacing * 1.35) it.x += (state.potX - it.x) * Math.min(1, dt * 6.5);
             }
             if (activePower === 'sunflower' && it.type === 'sun' && it.y > potTopY - 170 && it.y < groundY) {
@@ -8518,8 +8525,8 @@
                 if (delta > 0) {
                   state.waterCount++;
                   advanceQuestProgress('water', 1, false);
-                  // v2.4: in Hell there is no fertilizer, so every 3rd drop of water charges the potato's tubers instead
-                  if (activePower === 'potato' && state.difficulty && state.difficulty.fertProb === 0 && state.waterCount % 3 === 0) {
+                  // v2.4: in Hell there is no fertilizer, so every 4th drop of water charges the potato's tubers instead
+                  if (activePower === 'potato' && state.difficulty && state.difficulty.fertProb === 0 && state.waterCount % 4 === 0) {
                     state.potatoTicksLeft = 3; state.potatoTickTimer = 1.6; bonusLabel = t(' +עמילן!', ' +Starch!');
                   }
                   if (activePower === 'carrot' && state.waterCount % 3 === 0) {
@@ -8613,7 +8620,7 @@
           } else if (it.y > groundY + 30) {
             state.items.splice(i, 1);
             if (it.type !== 'goldHeart') runEvent({ type: it.type, miss: true });
-            if (state.plant.id === 'strawberry' && (it.type === 'water' || it.type === 'sun' || it.type === 'fertilizer')) state.goodStreak = 0;
+            // v2.4 balance: for the strawberry only trash breaks the combo, not a missed drop
             if (isEndless && it.type === 'trash' && EP('recycle') && state.mode === 'playing') {
               const g = Number((0.3 * EP('recycle')).toFixed(1));
               state.growthPoints += g;
@@ -8702,6 +8709,23 @@
           if (ap === 'mint' && state.mode === 'playing') {
             const n = state.mintCharges || 0, open = state.mintSpreadTimer > 0;
             const py = groundY - state.potWidth * 0.95, pw = state.potWidth;
+            if (open) {   // v2.4: open runners grow out to both side lanes, with leaves, and shrink as time runs out
+              const left = Math.min(1, state.mintSpreadTimer / 1.2), reach = getLaneX(1) - getLaneX(0);
+              ctx.save(); ctx.lineCap = 'round';
+              [-1, 1].forEach(d => {
+                const ex = sxp + d * reach * left, sw = Math.sin(timeSec * 4 + d) * 6;
+                ctx.strokeStyle = '#2f8a3a'; ctx.lineWidth = 7;
+                ctx.beginPath(); ctx.moveTo(sxp + d * pw * 0.3, py + 10); ctx.quadraticCurveTo((sxp + ex) / 2, py - 34 + sw, ex, py - 6); ctx.stroke();
+                ctx.strokeStyle = '#5fae4e'; ctx.lineWidth = 3; ctx.stroke();
+                for (let k = 1; k <= 3; k++) {
+                  const u = k / 4, lx = sxp + (ex - sxp) * u, ly = py - 6 - Math.sin(u * Math.PI) * 26 + sw * u;
+                  ctx.fillStyle = k % 2 ? '#5fae4e' : '#7cc35a';
+                  ctx.beginPath(); ctx.ellipse(lx, ly - 7, 5, 9, d * 0.6, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.fillStyle = '#7cc35a'; ctx.beginPath(); ctx.arc(ex, py - 6, 9, 0, Math.PI * 2); ctx.fill();
+              });
+              ctx.restore();
+            }
             if (n > 0 && !open) {
               ctx.save(); ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(95,174,78,0.85)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
               [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(sxp, py); ctx.quadraticCurveTo(sxp + d * pw * 0.6, py - 14, sxp + d * pw * 1.05, py + 6); ctx.stroke(); ctx.fillStyle = '#6cbf5a'; ctx.beginPath(); ctx.arc(sxp + d * pw * 1.05, py + 6, 5, 0, Math.PI * 2); ctx.fill(); });
@@ -11351,7 +11375,7 @@
       if (activePointerId !== e.pointerId || pointerAnchorX === null) return;
       const dx = e.clientX - pointerAnchorX;
       const dy = e.clientY - pointerStartY;
-      if (pointerOnPot && !pointerSwiped && dy < -36 && Math.abs(e.clientX - pointerStartX) < 44) {
+      if (!pointerSwiped && dy < -36 && Math.abs(e.clientX - pointerStartX) < 44 && getActivePowerId(state.plant) === 'mint') {   // v2.4: swipe up anywhere
         pointerOnPot = false;
         if (mintOpen()) { pointerSwiped = true; return; }
       }
